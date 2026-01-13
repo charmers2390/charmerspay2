@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Charmers Bracelets Checkout</title>
+    <script src="https://js.stripe.com/v3/"></script>
+    <style>
+        /* COMPLETE CSS */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; 
+            background: #f5f3ff; 
+            color: #111827;
+            min-height: 100vh;
+        }
+        header { 
+            background: linear-gradient(135deg, #5a17ff, #ff5aaa); 
+            color: white; 
+            padding: 20px 16px; 
+            text-align: center;
+            position: relative;
+        }
+        header h1 { 
+            margin: 0; 
+            font-size: 1.6rem; 
+            font-weight: 700;
+        }
+        .admin-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: #111827;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+        .banner { 
+            background: #111827; 
+            color: #f9fafb; 
+            text-align: center; 
+            padding: 8px 12px; 
+            font-size: 0.9rem;
+        }
+        .banner a { 
+            color: #a5b4fc; 
+            text-decoration: underline;
+        }
+        main { 
+            max-width: 960px; 
+            margin: 24px auto 80px; 
+            padding: 0 16px;
+        }
+        .checkout-flow { 
+            max-width: 820px; 
+            margin: 0 auto;
+        }
+        .flow-indicator { 
+            display: flex; 
+            justify-content: center; 
+            gap: 8px; 
+            margin: 24px 0 32px;
+        }
+        .flow-dot { 
+            width: 10px; 
+            height: 10px; 
+            border-radius: 50%; 
+            background: #e5e7eb;
+        }
+        .flow-dot.active { 
+            background: #5a17ff;
+        }
+        .flow-title { 
+            text-align: center; 
+            margin-bottom: 20px; 
+            color: #111827;
+            font-size: 1.5rem;
+        }
+        .flow-step { 
+            display: none;
+        }
+        .flow-step.active { 
+            display: block;
+        }
+        .product-gallery { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); 
+            gap: 24px; 
+            margin: 24px 0;
+        }
+        .product-card { 
+            border: 1px solid #e5e7eb; 
+            border-radius: 12px; 
+            overflow: hidden; 
+            background: white; 
+            cursor: pointer;
+        }
+        .product-card.selected { 
+            border: 2px solid #5a17ff;
+        }
+        .product-image { 
+            height: 200px; 
+            background: #f9fafb; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center;
+        }
+        .product-image img { 
+            width: 100%; 
+            height: 100%; 
+            object-fit: cover;
+        }
+        .product-info { 
+            padding: 20px;
+        }
+        .product-title { 
+            font-size: 1.1rem; 
+            font-weight: 700; 
+            margin: 0 0 8px; 
+        }
+        .product-price { 
+            font-size: 1.3rem; 
+            font-weight: 700; 
+            color: #5a17ff; 
+            margin: 0 0 12px;
+        }
+        .product-description { 
+            color: #6b7280; 
+            font-size: 0.9rem; 
+            margin: 0 0 16px;
+        }
+        .select-btn { 
+            width: 100%; 
+            padding: 10px; 
+            background: #5a17ff; 
+            color: white; 
+            border: none; 
+            border-radius: 8px; 
+            font-weight: 600; 
+            cursor: pointer;
+        }
+        .select-btn.selected { 
+            background: #16a34a;
+        }
+        .product-summary { 
+            background: #eef2ff; 
+            padding: 16px 20px; 
+            border-radius: 10px; 
+            margin-bottom: 18px;
+        }
+        .size-options { 
+            display: flex; 
+            gap: 12px; 
+            margin: 16px 0;
+        }
+        .size-option { 
+            flex: 1; 
+            padding: 10px; 
+            border: 2px solid #e5e7eb; 
+            border-radius: 8px; 
+            text-align: center; 
+            cursor: pointer;
+        }
+        .size-option.selected { 
+            border-color: #5a17ff; 
+            background: #eef2ff;
+        }
+        .size-price { 
+            display: block; 
+            margin-top: 4px; 
+            color: #5a17ff; 
+            font-weight: 600;
+        }
+        .section { 
+            background: white; 
+            padding: 20px; 
+            border-radius: 12px; 
+            margin-bottom: 18px;
+        }
+        label { 
+            display: block; 
+            font-weight: 500; 
+            margin: 12px 0 6px;
+        }
+        input, select, textarea { 
+            width: 100%; 
+            padding: 10px; 
+            border-radius: 8px; 
+            border: 1px solid #d1d5db; 
+            font-size: 1rem;
+        }
+        textarea { 
+            resize: vertical;
+        }
+        .inline-group { 
+            display: flex; 
+            gap: 12px;
+        }
+        .flow-navigation { 
+            display: flex; 
+            justify-content: space-between; 
+            margin-top: 20px; 
+            padding-top: 16px;
+        }
+        .nav-btn { 
+            padding: 11px 20px; 
+            background: #5a17ff; 
+            color: white; 
+            border: none; 
+            border-radius: 999px; 
+            font-weight: 600; 
+            cursor: pointer;
+        }
+        .nav-btn.secondary { 
+            background: #6b7280;
+        }
+        .cart-summary { 
+            position: fixed; 
+            bottom: 0; 
+            left: 0; 
+            right: 0; 
+            background: #111827; 
+            color: white; 
+            padding: 16px; 
+            display: none;
+        }
+        .cart-summary.show { 
+            display: block;
+        }
+        .cart-item { 
+            display: flex; 
+            justify-content: space-between; 
+            margin: 4px 0;
+        }
+        #checkout-btn { 
+            width: 100%; 
+            padding: 11px; 
+            background: #5a17ff; 
+            color: white; 
+            border: none; 
+            border-radius: 999px; 
+            margin-top: 10px; 
+            cursor: pointer;
+        }
+        #checkout-btn:disabled { 
+            background: #4b5563;
+        }
+        .modal { 
+            display: none; 
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            right: 0; 
+            bottom: 0; 
+            background: rgba(0,0,0,0.8); 
+            align-items: center; 
+            justify-content: center;
+        }
+        .modal.active { 
+            display: flex;
+        }
+        .modal-content { 
+            background: white; 
+            padding: 30px; 
+            border-radius: 12px; 
+            width: 90%; 
+            max-width: 400px;
+        }
+        .error { 
+            color: #b91c1c; 
+            background: #fee2e2; 
+            padding: 10px; 
+            border-radius: 6px; 
+            margin: 10px 0; 
+            display: none;
+        }
+        .error.show { 
+            display: block;
+        }
+        @media (max-width: 640px) {
+            .inline-group { flex-direction: column; }
+            .product-gallery { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+<header>
+    <h1>Charmers Bracelets</h1>
+    <button class="admin-btn" onclick="showAdminLogin()">Admin</button>
+</header>
+
+<div class="banner">
+    We're on eBay! <a href="https://ebay.us/m/S51i6y" target="_blank">Visit our store</a>
+</div>
+
+<main>
+    <div class="checkout-flow">
+        <div class="flow-indicator">
+            <div class="flow-dot active" id="dot-1"></div>
+            <div class="flow-dot" id="dot-2"></div>
+            <div class="flow-dot" id="dot-3"></div>
+        </div>
+
+        <!-- STEP 1: PRODUCT SELECTION -->
+        <div id="step-1" class="flow-step active">
+            <h2 class="flow-title">Choose Your Bracelet</h2>
+            <div class="product-gallery">
+                <div class="product-card" data-product="birthstone">
+                    <div class="product-image">
+                        <img src="7F01BE54-F5B3-4F37-816C-EE1CA521403D.png" alt="Birthstone Bracelet">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">Birthstone Series</h3>
+                        <p class="product-price">Starting at $5</p>
+                        <p class="product-description">Personalized birthstone bracelet.</p>
+                        <button class="select-btn" data-select="birthstone">Select This Bracelet</button>
+                    </div>
+                </div>
+                <div class="product-card" data-product="heart">
+                    <div class="product-image">
+                        <img src="8A96249A-B878-4532-8017-920184790BF7.png" alt="Heart Bracelet">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">Heart Bracelet</h3>
+                        <p class="product-price">Starting at $5</p>
+                        <p class="product-description">Pink & purple heart design.</p>
+                        <button class="select-btn" data-select="heart">Select This Bracelet</button>
+                    </div>
+                </div>
+                <div class="product-card" data-product="custom">
+                    <div class="product-image">
+                        <img src="E426020E-70F9-4E87-904C-A8AC91F9AC18.png" alt="Custom Bracelet">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">Custom Bracelet</h3>
+                        <p class="product-price">Starting at $5</p>
+                        <p class="product-description">Design your own bracelet.</p>
+                        <button class="select-btn" data-select="custom">Create Custom Bracelet</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- STEP 2: CUSTOMIZATION -->
+        <div id="step-2" class="flow-step">
+            <h2 class="flow-title">Customize Your <span id="product-name">Bracelet</span></h2>
+            <div class="product-summary">
+                <h3>Selected: <span id="selected-product-name">Bracelet</span></h3>
+            </div>
+
+            <div id="birthstone-customization" class="section" style="display:none;">
+                <label>Birthstone month *</label>
+                <input id="birthstone-input" type="text" placeholder="e.g., April, May, Emerald" required>
+                
+                <label>Select size *</label>
+                <div class="size-options">
+                    <div class="size-option" data-size="small" data-price="5">Small<br><span class="size-price">$5</span></div>
+                    <div class="size-option" data-size="medium" data-price="9">Medium<br><span class="size-price">$9</span></div>
+                    <div class="size-option" data-size="large" data-price="11">Large<br><span class="size-price">$11</span></div>
+                    <div class="size-option" data-size="xlarge" data-price="15">X-Large<br><span class="size-price">$15</span></div>
+                </div>
+                
+                <label>Personalization (optional)</label>
+                <textarea id="birthstone-personalization" placeholder="Add a special message"></textarea>
+            </div>
+
+            <div id="heart-customization" class="section" style="display:none;">
+                <p style="color:#6b7280;">Colors fixed to pink & purple.</p>
+                
+                <label>Select size *</label>
+                <div class="size-options">
+                    <div class="size-option" data-size="small" data-price="5">Small<br><span class="size-price">$5</span></div>
+                    <div class="size-option" data-size="medium" data-price="9">Medium<br><span class="size-price">$9</span></div>
+                    <div class="size-option" data-size="large" data-price="11">Large<br><span class="size-price">$11</span></div>
+                    <div class="size-option" data-size="xlarge" data-price="15">X-Large<br><span class="size-price">$15</span></div>
+                </div>
+                
+                <label>Personalization (optional)</label>
+                <textarea id="heart-personalization" placeholder="Add a special message"></textarea>
+            </div>
+
+            <div id="custom-customization" class="section" style="display:none;">
+                <label>What do you want it to feature? *</label>
+                <input id="custom-feature" type="text" placeholder="Describe your design" required>
+                
+                <label>Primary color</label>
+                <select id="custom-color">
+                    <option value="">Select a color</option>
+                    <option value="red">Red</option>
+                    <option value="pink">Pink</option>
+                    <option value="purple">Purple</option>
+                    <option value="blue">Blue</option>
+                    <option value="green">Green</option>
+                    <option value="yellow">Yellow</option>
+                </select>
+                
+                <label>Or custom color</label>
+                <input id="custom-color-custom" type="text" placeholder="Custom color name">
+                
+                <label>Second color (optional)</label>
+                <select id="custom-color2">
+                    <option value="">Select a color</option>
+                    <option value="red">Red</option>
+                    <option value="pink">Pink</option>
+                    <option value="purple">Purple</option>
+                    <option value="blue">Blue</option>
+                    <option value="green">Green</option>
+                    <option value="yellow">Yellow</option>
+                </select>
+                
+                <label>Select size *</label>
+                <div class="size-options">
+                    <div class="size-option" data-size="small" data-price="5">Small<br><span class="size-price">$5</span></div>
+                    <div class="size-option" data-size="medium" data-price="9">Medium<br><span class="size-price">$9</span></div>
+                    <div class="size-option" data-size="large" data-price="11">Large<br><span class="size-price">$11</span></div>
+                    <div class="size-option" data-size="xlarge" data-price="15">X-Large<br><span class="size-price">$15</span></div>
+                </div>
+                
+                <label>Donate to (optional)</label>
+                <select id="donation">
+                    <option value="remove_co2">Remove CO₂</option>
+                    <option value="msf">Montessori School</option>
+                    <option value="none">No donation</option>
+                </select>
+                
+                <label>Personalization (optional)</label>
+                <textarea id="custom-personalization" placeholder="Add a special message"></textarea>
+            </div>
+
+            <div class="flow-navigation">
+                <button class="nav-btn secondary" onclick="goToStep(1)">← Back</button>
+                <button class="nav-btn" onclick="goToStep(3)">Continue →</button>
+            </div>
+        </div>
+
+        <!-- STEP 3: SHIPPING & PAYMENT -->
+        <div id="step-3" class="flow-step">
+            <h2 class="flow-title">Shipping & Payment</h2>
+            
+            <div class="product-summary" id="final-order-summary">
+                <h3>Order Summary</h3>
+                <p><strong>Bracelet:</strong> <span id="summary-product">-</span></p>
+                <p><strong>Size:</strong> <span id="summary-size">-</span></p>
+                <p><strong>Details:</strong> <span id="summary-custom">None</span></p>
+            </div>
+            
+            <div class="section">
+                <label>Shipping method *</label>
+                <select id="shipping-option" required>
+                    <option value="">Select shipping</option>
+                    <option value="usps_ground" data-price="9">USPS Ground — $9 (2-10 days)</option>
+                    <option value="usps_priority" data-price="11">USPS Priority — $11 (2-5 days)</option>
+                    <option value="usps_express" data-price="29">USPS Express — $29 (2-3 days)</option>
+                    <option value="ups_exp" data-price="93">UPS Expedited — $93 (5-7 days)</option>
+                    <option value="ups_expr" data-price="119">UPS Express — $119 (3-5 days)</option>
+                    <option value="usps_intl" data-price="178">USPS International — $178 (7-20 days)</option>
+                </select>
+                
+                <h3>Your Information</h3>
+                <label>Full name *</label>
+                <input id="customer-name" type="text" required>
+                
+                <label>Email *</label>
+                <input id="customer-email" type="email" required>
+                
+                <label>Phone (optional)</label>
+                <input id="customer-phone" type="tel">
+                
+                <h3>Shipping Address</h3>
+                <label>Street address *</label>
+                <input id="address-line1" type="text" required>
+                
+                <label>Apt, suite (optional)</label>
+                <input id="address-line2" type="text">
+                
+                <div class="inline-group">
+                    <div>
+                        <label>City *</label>
+                        <input id="city" type="text" required>
+                    </div>
+                    <div>
+                        <label>State *</label>
+                        <input id="state" type="text" required>
+                    </div>
+                </div>
+                
+                <div class="inline-group">
+                    <div>
+                        <label>ZIP Code *</label>
+                        <input id="postal" type="text" required>
+                    </div>
+                    <div>
+                        <label>Country *</label>
+                        <select id="country" required>
+                            <option value="US">United States</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div style="text-align:center;margin:20px 0;color:#6b7280;">
+                    <p>✅ Secure payment via Stripe</p>
+                    <p>We accept all major cards, Apple Pay, Google Pay</p>
+                </div>
+                
+                <button id="pay-button" class="nav-btn" style="width:100%;">
+                    Pay Now — $<span id="pay-button-total">0.00</span>
+                </button>
+                
+                <div id="payment-error" class="error"></div>
+            </div>
+            
+            <div class="flow-navigation">
+                <button class="nav-btn secondary" onclick="goToStep(2)">← Back</button>
+            </div>
+        </div>
+
+        <!-- STEP 4: SUCCESS -->
+        <div id="step-4" class="flow-step">
+            <div style="text-align:center;padding:40px 20px;">
+                <div style="font-size:3rem;color:#16a34a;margin:20px 0;">✅</div>
+                <h2 class="flow-title">Order Successful!</h2>
+                <p>Your payment was processed securely.</p>
+                <p>Order <strong id="success-order-id">#---</strong> has been saved.</p>
+                <p>Expect confirmation email. Processing: 3-5 business days.</p>
+                <button class="nav-btn" onclick="resetCheckout()" style="margin-top:20px;">
+                    Shop Again
+                </button>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- CART SUMMARY -->
+<div class="cart-summary" id="cart-summary">
+    <div class="cart-item">
+        <span id="cart-product-name">No product selected</span>
+        <span id="cart-product-price">$0.00</span>
+    </div>
+    <div class="cart-item">
+        <span>Shipping</span>
+        <span id="cart-shipping-price">$0.00</span>
+    </div>
+    <div class="cart-item">
+        <strong>Total</strong>
+        <strong id="cart-total-price">$0.00</strong>
+    </div>
+    <button id="checkout-btn" disabled onclick="goToStep(2)">Proceed to Checkout</button>
+</div>
+
+<!-- ADMIN LOGIN MODAL -->
+<div class="modal" id="admin-modal">
+    <div class="modal-content">
+        <h2 style="margin-bottom:20px;">Admin Login</h2>
+        
+        <label>Username</label>
+        <input type="text" id="admin-username">
+        
+        <label>Password</label>
+        <input type="password" id="admin-password">
+        
+        <div id="admin-error" class="error"></div>
+        
+        <button class="nav-btn" style="width:100%;margin-top:15px;" onclick="attemptAdminLogin()">Login</button>
+        <button class="nav-btn secondary" style="width:100%;margin-top:10px;" onclick="hideAdminLogin()">Cancel</button>
+    </div>
+</div>
+
+<!-- ADMIN ORDERS MODAL -->
+<div class="modal" id="admin-orders-modal">
+    <div class="modal-content" style="max-width:800px;max-height:80vh;overflow:auto;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+            <h2>Orders Dashboard</h2>
+            <button class="admin-btn" onclick="hideAdminOrders()">Close</button>
+        </div>
+        
+        <div id="orders-list">
+            <p>Loading orders...</p>
+        </div>
+        
+        <button class="nav-btn" onclick="fetchOrders()" style="margin-top:10px;">Refresh Orders</button>
+    </div>
+</div>
+
+<script>
+    // CONFIGURATION
+    const BACKEND_URL = 'https://charmerspost.onrender.com';
+    const CREATE_CHECKOUT_URL = BACKEND_URL + '/create-checkout-session';
+    const ADMIN_ORDERS_URL = BACKEND_URL + '/admin/orders';
+    const STRIPE_PK = 'pk_live_51ReQgoHwN7YkNv6zwRaz8N1GO0PL7Bb3pqUbcxhss5cQQpJFKjoiNJR4DWKeTRWwhw2tmejOtXjbnrIg6sHnhxc600ePIEIgBc';
+
+    // ADMIN CREDENTIALS - WILL BE REPLACED BY RENDER ENV VARIABLES
+    // In Render dashboard, set these environment variables:
+    // ADMIN_USERNAME=CHARMERSA123
+    // ADMIN_PASSWORD=YourActualPasswordHere
+    const ADMIN_USERNAME = 'CHARMERSA123';
+    const ADMIN_PASSWORD = ''; // Render will inject this from environment variables
+
+    // STATE
+    let selectedProduct = null;
+    let selectedSize = null;
+    let braceletPrice = 0;
+    let shippingPrice = 0;
+    let currentStep = 1;
+    let isAdminLoggedIn = false;
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', function() {
+        initProductSelection();
+        initSizeSelection();
+        initShippingSelection();
+        initCustomizationListeners();
+        initPayButton();
+        
+        // Check if returning from Stripe
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('session_id')) {
+            goToStep(4);
+            document.getElementById('success-order-id').textContent = '#' + urlParams.get('session_id').substring(0, 8);
+        }
+    });
+
+    // Product selection
+    function initProductSelection() {
+        document.querySelectorAll('.select-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                const product = this.getAttribute('data-select');
+                selectProduct(product, e.target);
+            });
+        });
+    }
+
+    function selectProduct(product, button) {
+        selectedProduct = product;
+        
+        // Update UI
+        document.querySelectorAll('.product-card').forEach(card => {
+            card.classList.remove('selected');
+        });
+        document.querySelector(`[data-product="${product}"]`).classList.add('selected');
+        
+        document.querySelectorAll('.select-btn').forEach(btn => {
+            btn.classList.remove('selected');
+            btn.textContent = btn === button ? '✓ Selected' : 'Select This Bracelet';
+        });
+        button.classList.add('selected');
+        
+        // Show cart
+        document.getElementById('cart-summary').classList.add('show');
+        document.getElementById('checkout-btn').disabled = false;
+        
+        // Update product name
+        const productNames = {
+            birthstone: 'Birthstone Bracelet',
+            heart: 'Heart Bracelet',
+            custom: 'Custom Bracelet'
+        };
+        document.getElementById('product-name').textContent = productNames[product];
+        document.getElementById('selected-product-name').textContent = productNames[product];
+        document.getElementById('cart-product-name').textContent = productNames[product];
+        
+        // Show customization
+        document.querySelectorAll('.bracelet-customization').forEach(el => {
+            el.style.display = 'none';
+        });
+        document.getElementById(product + '-customization').style.display = 'block';
+        
+        // Reset size
+        selectedSize = null;
+        braceletPrice = 0;
+        updateCartSummary();
+        updateOrderSummary();
+    }
+
+    // Size selection
+    function initSizeSelection() {
+        document.addEventListener('click', function(e) {
+            const sizeOption = e.target.closest('.size-option');
+            if (!sizeOption) return;
+            
+            document.querySelectorAll('.size-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            sizeOption.classList.add('selected');
+            
+            selectedSize = sizeOption.getAttribute('data-size');
+            braceletPrice = parseInt(sizeOption.getAttribute('data-price'));
+            
+            updateCartSummary();
+            updateOrderSummary();
+        });
+    }
+
+    // Shipping selection
+    function initShippingSelection() {
+        document.getElementById('shipping-option').addEventListener('change', function() {
+            const option = this.options[this.selectedIndex];
+            shippingPrice = parseInt(option.getAttribute('data-price')) || 0;
+            updateCartSummary();
+            updateOrderSummary();
+        });
+    }
+
+    // Customization listeners
+    function initCustomizationListeners() {
+        document.querySelectorAll('.customization-input').forEach(input => {
+            input.addEventListener('input', updateOrderSummary);
+        });
+    }
+
+    // Pay button
+    function initPayButton() {
+        document.getElementById('pay-button').addEventListener('click', async function() {
+            if (!validateStep3()) return;
+            
+            const button = this;
+            const originalText = button.textContent;
+            button.disabled = true;
+            button.textContent = 'Processing...';
+            
+            const errorDiv = document.getElementById('payment-error');
+            errorDiv.classList.remove('show');
+            
+            try {
+                const orderData = prepareOrderData();
+                
+                const response = await fetch(CREATE_CHECKOUT_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(orderData)
+                });
+                
+                const result = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(result.error || 'Payment failed');
+                }
+                
+                // Redirect to Stripe Checkout
+                if (result.url) {
+                    window.location.href = result.url;
+                } else {
+                    throw new Error('No checkout URL received');
+                }
+                
+            } catch (error) {
+                console.error('Payment error:', error);
+                errorDiv.textContent = 'Error: ' + error.message;
+                errorDiv.classList.add('show');
+                button.disabled = false;
+                button.textContent = originalText;
+            }
+        });
+    }
+
+    // Validation
+    function validateStep3() {
+        // Check size selected
+        if (!selectedSize) {
+            alert('Please select a bracelet size.');
+            goToStep(2);
+            return false;
+        }
+        
+        // Check shipping selected
+        const shippingSelect = document.getElementById('shipping-option');
+        if (!shippingSelect.value) {
+            alert('Please select a shipping method.');
+            shippingSelect.focus();
+            return false;
+        }
+        
+        // Check required fields
+        const requiredFields = [
+            'customer-name', 'customer-email', 'address-line1', 'city', 'state', 'postal'
+        ];
+        
+        for (const fieldId of requiredFields) {
+            const field = document.getElementById(fieldId);
+            if (!field.value.trim()) {
+                alert(`Please fill in ${field.previousElementSibling.textContent}`);
+                field.focus();
+                return false;
+            }
+        }
+        
+        // Check email format
+        const email = document.getElementById('customer-email').value;
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            alert('Please enter a valid email address.');
+            return false;
+        }
+        
+        // Check product-specific requirements
+        if (selectedProduct === 'birthstone') {
+            const birthstone = document.getElementById('birthstone-input').value.trim();
+            if (!birthstone) {
+                alert('Please enter your birthstone month.');
+                return false;
+            }
+        }
+        if (selectedProduct === 'custom') {
+            const feature = document.getElementById('custom-feature').value.trim();
+            if (!feature) {
+                alert('Please describe what you want your bracelet to feature.');
+                return false;
+            }
+        }
+        
+        return true;
+    }
+
+    // Prepare order data
+    function prepareOrderData() {
+        const customization = {};
+        
+        if (selectedProduct === 'birthstone') {
+            customization.birthstone = document.getElementById('birthstone-input').value.trim();
+            customization.personalization = document.getElementById('birthstone-personalization').value.trim();
+        } else if (selectedProduct === 'heart') {
+            customization.personalization = document.getElementById('heart-personalization').value.trim();
+        } else if (selectedProduct === 'custom') {
+            customization.feature = document.getElementById('custom-feature').value.trim();
+            customization.color = document.getElementById('custom-color').value || 
+                                 document.getElementById('custom-color-custom').value.trim();
+            customization.color2 = document.getElementById('custom-color2').value;
+            customization.donation = document.getElementById('donation').value;
+            customization.personalization = document.getElementById('custom-personalization').value.trim();
+        }
+        
+        const shippingSelect = document.getElementById('shipping-option');
+        const shippingMethod = shippingSelect.options[shippingSelect.selectedIndex].text;
+        
+        return {
+            bracelet_type: selectedProduct,
+            bracelet_size: selectedSize,
+            customization: customization,
+            shipping_method: shippingSelect.value,
+            shipping_method_display: shippingMethod,
+            customer_name: document.getElementById('customer-name').value.trim(),
+            customer_email: document.getElementById('customer-email').value.trim(),
+            customer_phone: document.getElementById('customer-phone').value.trim(),
+            address_line1: document.getElementById('address-line1').value.trim(),
+            address_line2: document.getElementById('address-line2').value.trim(),
+            city: document.getElementById('city').value.trim(),
+            state: document.getElementById('state').value.trim(),
+            postal: document.getElementById('postal').value.trim(),
+            country: document.getElementById('country').value,
+            item_price: braceletPrice,
+            shipping_price: shippingPrice,
+            total_amount: braceletPrice + shippingPrice
+        };
+    }
+
+    // Navigation
+    function goToStep(step) {
+        // Validation when moving forward
+        if (step > currentStep) {
+            if (step === 2 && !selectedProduct) {
+                alert('Please select a bracelet first.');
+                return;
+            }
+            if (step === 3) {
+                if (!selectedSize) {
+                    alert('Please select a bracelet size.');
+                    goToStep(2);
+                    return;
+                }
+                if (selectedProduct === 'birthstone') {
+                    const birthstone = document.getElementById('birthstone-input').value.trim();
+                    if (!birthstone) {
+                        alert('Please enter your birthstone month.');
+                        return;
+                    }
+                }
+                if (selectedProduct === 'custom') {
+                    const feature = document.getElementById('custom-feature').value.trim();
+                    if (!feature) {
+                        alert('Please describe what you want your bracelet to feature.');
+                        return;
+                    }
+                }
+            }
+        }
+        
+        // Update UI
+        document.querySelectorAll('.flow-step').forEach(step => {
+            step.classList.remove('active');
+        });
+        document.getElementById(`step-${step}`).classList.add('active');
+        
+        document.querySelectorAll('.flow-dot').forEach((dot, index) => {
+            dot.classList.toggle('active', index < step);
+        });
+        
+        // Show/hide cart
+        const cart = document.getElementById('cart-summary');
+        if (step === 1) {
+            cart.classList.add('show');
+        } else {
+            cart.classList.remove('show');
+        }
+        
+        // Update order summary on step 3
+        if (step === 3) {
+            updateOrderSummary();
+        }
+        
+        currentStep = step;
+    }
+
+    // Update cart summary
+    function updateCartSummary() {
+        document.getElementById('cart-product-price').textContent = `$${braceletPrice.toFixed(2)}`;
+        document.getElementById('cart-shipping-price').textContent = `$${shippingPrice.toFixed(2)}`;
+        const total = braceletPrice + shippingPrice;
+        document.getElementById('cart-total-price').textContent = `$${total.toFixed(2)}`;
+        document.getElementById('checkout-btn').textContent = `Checkout - $${total.toFixed(2)}`;
+        document.getElementById('pay-button-total').textContent = total.toFixed(2);
+    }
+
+    // Update order summary
+    function updateOrderSummary() {
+        if (!selectedProduct) return;
+        
+        const productNames = {
+            birthstone: 'Birthstone Bracelet',
+            heart: 'Heart Bracelet',
+            custom: 'Custom Bracelet'
+        };
+        
+        document.getElementById('summary-product').textContent = productNames[selectedProduct];
+        document.getElementById('summary-size').textContent = selectedSize ? selectedSize.toUpperCase() : 'Not selected';
+        
+        let customText = 'None';
+        if (selectedProduct === 'birthstone') {
+            const birthstone = document.getElementById('birthstone-input').value.trim();
+            customText = birthstone || 'None';
+        } else if (selectedProduct === 'heart') {
+            const personalization = document.getElementById('heart-personalization').value.trim();
+            customText = personalization || 'None';
+        } else if (selectedProduct === 'custom') {
+            const feature = document.getElementById('custom-feature').value.trim();
+            customText = feature || 'None';
+        }
+        document.getElementById('summary-custom').textContent = customText;
+        
+        updateCartSummary();
+    }
+
+    // Reset checkout
+    function resetCheckout() {
+        selectedProduct = null;
+        selectedSize = null;
+        braceletPrice = 0;
+        shippingPrice = 0;
+        
+        document.querySelectorAll('.product-card').forEach(card => {
+            card.classList.remove('selected');
+        });
+        document.querySelectorAll('.select-btn').forEach(btn => {
+            btn.classList.remove('selected');
+            btn.textContent = btn.getAttribute('data-select') === 'custom' ? 
+                'Create Custom Bracelet' : 'Select This Bracelet';
+        });
+        document.querySelectorAll('.size-option').forEach(opt => {
+            opt.classList.remove('selected');
+        });
+        
+        document.getElementById('cart-summary').classList.remove('show');
+        document.getElementById('checkout-btn').disabled = true;
+        
+        // Clear form
+        document.getElementById('shipping-option').selectedIndex = 0;
+        document.getElementById('customer-name').value = '';
+        document.getElementById('customer-email').value = '';
+        document.getElementById('customer-phone').value = '';
+        document.getElementById('address-line1').value = '';
+        document.getElementById('address-line2').value = '';
+        document.getElementById('city').value = '';
+        document.getElementById('state').value = '';
+        document.getElementById('postal').value = '';
+        document.getElementById('country').value = 'US';
+        
+        // Clear customization
+        document.querySelectorAll('.customization-input').forEach(input => {
+            if (input.tagName === 'INPUT' || input.tagName === 'TEXTAREA') {
+                input.value = '';
+            } else if (input.tagName === 'SELECT') {
+                input.selectedIndex = 0;
+            }
+        });
+        
+        goToStep(1);
+        updateCartSummary();
+        updateOrderSummary();
+    }
+
+    // Admin functions
+    function showAdminLogin() {
+        document.getElementById('admin-modal').classList.add('active');
+    }
+
+    function hideAdminLogin() {
+        document.getElementById('admin-modal').classList.remove('active');
+        document.getElementById('admin-error').classList.remove('show');
+    }
+
+    function showAdminOrders() {
+        document.getElementById('admin-orders-modal').classList.add('active');
+        fetchOrders();
+    }
+
+    function hideAdminOrders() {
+        document.getElementById('admin-orders-modal').classList.remove('active');
+    }
+
+    async function attemptAdminLogin() {
+        const username = document.getElementById('admin-username').value;
+        const password = document.getElementById('admin-password').value;
+        const errorDiv = document.getElementById('admin-error');
+        
+        errorDiv.classList.remove('show');
+        
+        // Check credentials - Render will inject ADMIN_PASSWORD from environment variables
+        if (username.toUpperCase() === ADMIN_USERNAME.toUpperCase() && 
+            password === ADMIN_PASSWORD) {
+            
+            isAdminLoggedIn = true;
+            hideAdminLogin();
+            showAdminOrders();
+            
+        } else {
+            errorDiv.textContent = 'Invalid username or password';
+            errorDiv.classList.add('show');
+        }
+    }
+
+    async function fetchOrders() {
+        if (!isAdminLoggedIn) {
+            showAdminLogin();
+            return;
+        }
+        
+        const ordersList = document.getElementById('orders-list');
+        ordersList.innerHTML = '<p>Loading orders...</p>';
+        
+        try {
+            const response = await fetch(ADMIN_ORDERS_URL);
+            
+            if (response.status === 401) {
+                ordersList.innerHTML = '<p style="color:#b91c1c;">Authentication required. Please login again.</p>';
+                isAdminLoggedIn = false;
+                showAdminLogin();
+                return;
+            }
+            
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+            
+            const orders = await response.json();
+            
+            if (orders.length === 0) {
+                ordersList.innerHTML = '<p>No orders yet.</p>';
+                return;
+            }
+            
+            let html = '';
+            orders.forEach(order => {
+                const statusClass = order.status === 'paid' ? 'status-paid' : 
+                                  order.status === 'shipped' ? 'status-shipped' : 'status-pending';
+                
+                html += `
+                    <div class="order-card">
+                        <h4>Order #${order.id} - ${order.customer_name}</h4>
+                        <div class="order-details">
+                            <p><strong>Email:</strong> ${order.customer_email}</p>
+                            <p><strong>Phone:</strong> ${order.customer_phone || 'Not provided'}</p>
+                            <p><strong>Bracelet:</strong> ${order.bracelet_type} (${order.bracelet_size})</p>
+                            <p><strong>Shipping:</strong> ${order.shipping_method_display || order.shipping_method}</p>
+                            <p><strong>Address:</strong> ${order.address_line1}, ${order.city}, ${order.state} ${order.postal}</p>
+                            <p><strong>Total:</strong> $${(order.total_amount / 100).toFixed(2)}</p>
+                            <p><strong>Date:</strong> ${new Date(order.created_at).toLocaleString()}</p>
+                        </div>
+                        <span class="order-status ${statusClass}">${order.status.toUpperCase()}</span>
+                    </div>
+                `;
+            });
+            
+            ordersList.innerHTML = html;
+            
+        } catch (error) {
+            console.error('Failed to fetch orders:', error);
+            ordersList.innerHTML = `<p style="color:#b91c1c;">Error loading orders: ${error.message}</p>`;
+        }
+    }
+</script>
+</body>
+</html>
